@@ -489,7 +489,7 @@
 
             // Add click event to thumbnails
             thumbnails.forEach(thumbnail => {
-                thumbnail.addEventListener('click', function() {
+                thumbnail.addEventListener('mouseenter', function() {
                     // Update main image
                     const imgSrc = this.querySelector('img').src;
                     mainImage.src = imgSrc;

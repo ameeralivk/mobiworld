@@ -1321,6 +1321,104 @@ const deleteaddress = async (req, res) => {
 //     res.status(statusCode.INTERNAL_SERVER_ERROR).send("Server error");
 //   }
 // };
+// const getcart = async (req, res) => {
+//   const user = req.session.User;
+
+//   try {
+//     if (!user) {
+//       req.session.message = 'Please login';
+//       return res.redirect('/user/login');
+//     }
+
+//     // if (req.session.couponUsed) {
+//     //   req.session.appliedCoupon = null;
+//     //   req.session.couponUsed = null;
+//     // }
+
+//     const coupon = req.session.appliedCoupon || '';
+//     const message = req.session.message || '';
+//     req.session.message = null;
+//     if (req.session.appliedCoupon) {
+//       req.session.couponUsed = true;
+//     }
+
+//     const isexist = await cartSchema.findOne({ userId: user._id });
+
+//     if (!isexist) {
+//       return res.render('addtocart', {
+//         combineddata: [],
+//         quantity: '',
+//         totalPrice: 0,
+//         totalGST: '',
+//         message,
+//         offerPrice: 0,
+//         coupon,
+//         coupons: [],
+//       });
+//     }
+
+//     const items = isexist.items.map(item => item.productId);
+//     const quantity = isexist.items.map(item => item.quantity);
+
+//     const products = await Product.find({ _id: { $in: items } });
+//     const populatedCart = await cartSchema.findOne({ userId: user._id }).populate('items.productId');
+//     const productQuantityMap = new Map();
+//     isexist.items.forEach(item => {
+//       productQuantityMap.set(item.productId.toString(), item.quantity);
+//     });
+//     const offerPrices = async (products, productQuantityMap) => {
+//       const discounts = await Promise.all(products.map(getTotalOffers));
+
+//       return discounts.reduce((acc, discount, index) => {
+//         const productId = products[index]._id.toString();
+//         const quantity = productQuantityMap.get(productId) || 0;
+//         return acc + discount * quantity;
+//       }, 0);
+//     };
+
+//     const offerPrice = await offerPrices(products, productQuantityMap);
+//     req.session.offerprice = offerPrice;
+
+//     // 🎟 Coupon logic
+//     const now = new Date();
+//     const categoryIds = products.map(p => p.category?.toString());
+//     const brandIds = products.map(p => p.brand?.toString());
+//     const productIds = products.map(p => p._id.toString());
+
+//     const matchingCoupons = await couponSchema.find({
+//       status: true,
+//       expiredOn: { $gte: now },
+//       userId: { $ne: user._id },
+//       $or: [
+//         { appliesTo: "all" },
+//         { appliesTo: "category", categoryId: { $in: categoryIds } },
+//         { appliesTo: "brand", brandId: { $in: brandIds } },
+//         { appliesTo: "product", productId: { $in: productIds } }
+//       ]
+//     });
+
+//     const validCoupons = matchingCoupons.filter(coupon => {
+//       return isexist.totalPrice >= coupon.minimumPrice;
+//     });
+//     // 🛒 Render cart page
+//     console.log(offerPrice,'offerpordsaofiasdjf')
+//     return res.render('addtocart', {
+//       combineddata: populatedCart.items,
+//       quantity,
+//       totalPrice: isexist.totalPrice,
+//       totalGST: isexist.totalGST,
+//       message,
+//       offerPrice,
+//       coupon,
+//       coupons: validCoupons,
+//     });
+
+//   } catch (error) {
+//     console.error('Error in getcart controller:', error);
+//     res.status(500).send("Server error");
+//   }
+// };
+
 const getcart = async (req, res) => {
   const user = req.session.User;
 
@@ -1338,6 +1436,7 @@ const getcart = async (req, res) => {
     // let coupon = req.session.appliedCoupon || '';
     const message = req.session.message || '';
     req.session.message = null;
+
     if (req.session.appliedCoupon) {
       req.session.couponUsed = true;
     }
@@ -1367,12 +1466,22 @@ const getcart = async (req, res) => {
 
     const products = await Product.find({ _id: { $in: items } });
     const populatedCart = await cartSchema.findOne({ userId: user._id }).populate('items.productId');
+
     const productQuantityMap = new Map();
     isexist.items.forEach(item => {
       productQuantityMap.set(item.productId.toString(), item.quantity);
     });
+
     const offerPrices = async (products, productQuantityMap) => {
-      const discounts = await Promise.all(products.map(getTotalOffers));
+      const discounts = await Promise.all(products.map(async product => {
+        try {
+          const offer = await getBestOffer(product._id);
+          return offer?.discountValue || 0; // fallback to 0 if null/undefined
+        } catch (err) {
+          console.error('Error in getBestOffer for product:', product._id, err);
+          return 0;
+        }
+      }));
 
       return discounts.reduce((acc, discount, index) => {
         const productId = products[index]._id.toString();
@@ -1405,16 +1514,6 @@ const getcart = async (req, res) => {
     const validCoupons = matchingCoupons.filter(coupon => {
       return isexist.totalPrice >= coupon.minimumPrice;
     });
-     const updatedItems = await Promise.all(
-      populatedCart.items.map(async (item) => {
-        const product = await Product.findById(item.productId);
-        const offer = await getBestOfferForProduct(product);
-        console.log(offer,'offer,a,,')
-        item.bestOffer = offer.discountValue
-        return item;
-      })
-    );
-     populatedCart.items = updatedItems;
     // 🛒 Render cart page
     console.log(offerPrice,'offerpordsaofiasdjf')
     return res.render('addtocart', {
@@ -1433,6 +1532,7 @@ const getcart = async (req, res) => {
     res.status(statusCode.INTERNAL_SERVER_ERROR).send("Server error");
   }
 };
+
 
 
 const updatequantity = async (req, res) => {
