@@ -2,7 +2,7 @@ const product = require('../models/productSchema')
 const multer = require('multer')
 const mongoose = require('mongoose')
 const path = require('path')
-const { storage } = require('../config/cloudinary')
+const { uploadToCloudinary } = require('../config/cloudinary')
 const category = require('../models/categorySchema')
 const Product = require('../models/productSchema')
 const { triggerAsyncId } = require('async_hooks')
@@ -63,7 +63,12 @@ const addproduct = async (req,res)=>{
              res.render('addproduct', { product:prod,brand,Category,
                                      msg: 'No file selected!' });
            } else {
-            const imagePaths = req.files.map(file=>file.path)
+            const imagePaths = await Promise.all(
+               req.files.map(async (file) => {
+                  const result = await uploadToCloudinary(file.buffer, 'cardimages');
+                  return result.secure_url;
+               })
+            )
             const categ = await category.findOne({name:req.body.category})
             const brand = await brandschema.findOne({brandName:req.body.brand})
             // const findProduct = await product.findOne({productName:req.body.productName.trim()})
@@ -120,13 +125,16 @@ const editproduct = async(req,res)=>{
                let imagePaths = prod.productImage;
              
             if (req.files.productImage1) {
-               imagePaths[0] = req.files.productImage1[0].path;
+               const result1 = await uploadToCloudinary(req.files.productImage1[0].buffer, 'cardimages');
+               imagePaths[0] = result1.secure_url;
              }
              if (req.files.productImage2) {
-               imagePaths[1] = req.files.productImage2[0].path;
+               const result2 = await uploadToCloudinary(req.files.productImage2[0].buffer, 'cardimages');
+               imagePaths[1] = result2.secure_url;
              }
              if (req.files.productImage3) {
-               imagePaths[2] = req.files.productImage3[0].path;
+               const result3 = await uploadToCloudinary(req.files.productImage3[0].buffer, 'cardimages');
+               imagePaths[2] = result3.secure_url;
              }
 
               console.log(imagePaths)
@@ -253,8 +261,8 @@ function checkFileType(file, cb) {
 
 
 const upload = multer({
-   storage: storage,
-   limits: { fileSize: 1000000 }, 
+   storage: multer.memoryStorage(),
+   limits: { fileSize: 4 * 1024 * 1024 },
    fileFilter: (req, file, cb) => {
      checkFileType(file, cb);
    }
@@ -265,8 +273,8 @@ const upload = multer({
  ]);
 
  const firstupload = multer({
-   storage: storage,
-   limits: { fileSize: 1000000 }, 
+   storage: multer.memoryStorage(),
+   limits: { fileSize: 4 * 1024 * 1024 },
    fileFilter: (req, file, cb) => {
      checkFileType(file, cb);
    }
