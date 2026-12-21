@@ -2522,17 +2522,18 @@ const orderpage = async (req, res) => {
 
 const pagination = async (req, res) => {
   const user = req.session.User
-  const items = await orderSchema.find({ userId: user._id }).populate('orderedItems.product').sort({ createdOn: -1 })
-  const product = items.map(item => item.orderedItems)
-  console.log(product.flat(1), 'product')
-  const count = product.flat(1)
+  if (!user) {
+    return res.status(statusCode.UNAUTHORIZED).json({ message: 'please login' });
+  }
   try {
+    const items = await orderSchema.find({ userId: user._id }).populate('orderedItems.product').sort({ createdOn: -1 })
+    const product = items.map(item => item.orderedItems)
+    const count = product.flat(1)
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const startIndex = (page - 1) * limit;
     const endIndex = page * limit;
     const currentItems = items.slice(startIndex, endIndex);
-    console.log(currentItems.orderedItems, 'currentitems')
     const totalPages = Math.ceil(count.length / limit);
     res.json({
       data: currentItems,
@@ -2541,7 +2542,8 @@ const pagination = async (req, res) => {
     });
 
   } catch (error) {
-
+    console.error('error from pagination controller', error)
+    res.status(statusCode.INTERNAL_SERVER_ERROR).json({ message: 'internal server error' });
   }
 }
 

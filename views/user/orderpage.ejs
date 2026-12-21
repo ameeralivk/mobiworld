@@ -190,6 +190,9 @@
 
                                 orders.forEach(order => {
                                     order.orderedItems.forEach(item => {
+                                        if (!item.product) {
+                                            return;
+                                        }
                                         const orderRow = document.createElement('div');
                                         orderRow.classList.add('row', 'order-row', 'align-items-center');
 
@@ -405,6 +408,9 @@ function modalopen(id) {
                             const modalBody = document.getElementById('modalBodyContent');
                             const returnedItems = orderDetails.order.orderedItems.filter(item => item.returnStatus === 'Returned');
                             const cancelledItems = orderDetails.order.orderedItems.filter(item => item.cancelledStatus === 'Cancelled');
+                            const getProductImage = (item) => (item.product && item.product.productImage && item.product.productImage[0]) || '';
+                            const getProductName = (item) => (item.product && item.product.productName) || 'Product no longer available';
+                            const getSalePrice = (item) => (item.product && item.product.salePrice) || 0;
 
                             // Build the HTML content for the modal
                             let modalContent = `
@@ -429,13 +435,13 @@ function modalopen(id) {
                     <div class="card-body py-2 bg-dark">
                         <div class="row align-items-center">
                             <div class="col-2">
-                                <img src="${item.product.productImage[0]}" alt="Product" class="img-fluid rounded">
+                                <img src="${getProductImage(item)}" alt="Product" class="img-fluid rounded">
                                 <div class="mt-2">
                                     <small class="badge bg-primary">${item.cancelledStatus || item.returnStatus || item.status || orderDetails.order.status || 'Status Unknown'}</small>
                                 </div>
                             </div>
                             <div class="col-7">
-                                <p class="mb-0 fw-bold text-white">${item.product.productName}</p>
+                                <p class="mb-0 fw-bold text-white">${getProductName(item)}</p>
                                 <small class="text-white">${item.quantity} x ₹${item.price.toLocaleString('en-IN')}</small>
                             </div>
                             <div class="col-3 text-end">
@@ -489,7 +495,7 @@ function modalopen(id) {
                             <div class="card-body bg-warning">
                                 <h6 class="mb-3 text-danger">Returned Items</h6>
                                ${returnedItems.map(item => {
-                                const actualPrice = item.price || item.product.salePrice;
+                                const actualPrice = item.price || getSalePrice(item);
                                 const offer = item.bestOffer || 0;
                                 const subtotal = actualPrice * item.quantity;
                                 const afterDiscount = subtotal - (offer * item.quantity);
@@ -503,7 +509,7 @@ function modalopen(id) {
                                 return `
                                 <div class="mb-2">
                                     <div class="d-flex justify-content-between">
-                                        <span class="fw-bold">${item.product.productName}</span>
+                                        <span class="fw-bold">${getProductName(item)}</span>
                                         <span>Qty: ${item.quantity}</span>
                                     </div>
                                     <div class="d-flex justify-content-between small">
@@ -536,7 +542,7 @@ function modalopen(id) {
                             <div class="card-body bg-warning">
                                 <h6 class="mb-3 text-danger">Cancelled Items</h6>
                                ${cancelledItems.map(item => {
-                                const actualPrice = item.price || item.product.salePrice;
+                                const actualPrice = item.price || getSalePrice(item);
                                 const offer = item.bestOffer || 0;
                                 const subtotal = actualPrice * item.quantity;
                                 const afterDiscount = subtotal - (offer * item.quantity);
@@ -550,7 +556,7 @@ function modalopen(id) {
                                 return `
                                 <div class="mb-2">
                                     <div class="d-flex justify-content-between">
-                                        <span class="fw-bold">${item.product.productName}</span>
+                                        <span class="fw-bold">${getProductName(item)}</span>
                                         <span>Qty: ${item.quantity}</span>
                                     </div>
                                     <div class="d-flex justify-content-between small">

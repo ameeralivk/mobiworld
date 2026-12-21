@@ -432,17 +432,20 @@
                 html += '<tbody>';
 
                 data.returnItems.forEach(item => {
+                    const productImage = (item.product && item.product.productImage && item.product.productImage[0]) || '/assets/img/placeholder.jpg';
+                    const productName = (item.product && item.product.productName) || 'Product no longer available';
+                    const productSku = (item.product && item.product.sku) || 'N/A';
                     html += `
                     <tr>
                         <td>
                             <div class="d-flex align-items-center">
-                                <img src="${item.product.productImage[0] || '/assets/img/placeholder.jpg'}" 
-                                     alt="${item.product.name}" 
-                                     class="img-thumbnail me-2" 
+                                <img src="${productImage}"
+                                     alt="${productName}"
+                                     class="img-thumbnail me-2"
                                      style="width: 50px; height: 50px; object-fit: cover;">
                                 <div>
-                                    <div class="fw-bold">${item.product.productName}</div>
-                                    <small class="text-muted">SKU: ${item.product.sku || 'N/A'}</small>
+                                    <div class="fw-bold">${productName}</div>
+                                    <small class="text-muted">SKU: ${productSku}</small>
                                 </div>
                             </div>
                         </td>

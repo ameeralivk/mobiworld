@@ -132,18 +132,19 @@ const updatestatus = async (req, res) => {
 }
 const orderdetails = async (req, res) => {
     const orderid = req.params
-    console.log(orderid,'orderid')
-    const order = await orderSchema.findOne({ orderId: orderid.orderId }).populate('orderedItems.product')
-    console.log(order,'order')
-    const addressIdFromOrder = order.address
-    const address = await addressschema.Address.findOne({
-        "address._id": addressIdFromOrder
-    }).exec();
-    console.log(order, 'order')
     try {
+        const order = await orderSchema.findOne({ orderId: orderid.orderId }).populate('orderedItems.product')
+        if (!order) {
+            return res.status(statusCode.NOT_FOUND).json({ message: 'Order not found' })
+        }
+        const addressIdFromOrder = order.address
+        const address = await addressschema.Address.findOne({
+            "address._id": addressIdFromOrder
+        }).exec();
         res.status(statusCode.OK).json({ order: order, address })
     } catch (error) {
-        console.error(error)
+        console.error('error from orderdetails', error)
+        res.status(statusCode.INTERNAL_SERVER_ERROR).json({ message: 'internal server error' })
     }
 }
 
