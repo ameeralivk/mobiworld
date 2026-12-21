@@ -47,11 +47,11 @@
                 <div class="modal-content bg-dark">
                     <div class="modal-header border-bottom-0">
                         <!-- <h2 class="modal-title w-100 text-center text-white" id="editOfferModalLabel">ADD Offer</h2> -->
-                        <a href="/admin/offersPage" class="aTag"><button type="button" class="btn-close bg-white" data-bs-dismiss="modal"
+                        <a href="/admin/offers" class="aTag"><button type="button" class="btn-close bg-white" data-bs-dismiss="modal"
                             aria-label="Close"></button></a>
                     </div>
                     <div class="modal-body">
-                        <form id="form" action="/admin/addOffer" method="post">
+                        <form id="form" action="/admin/offers" method="post">
                              <input type="hidden" id="offerid" name="offerid">
                             <!-- Offer Name -->
                             <div class="mb-3">
@@ -178,7 +178,7 @@
         <div class="container-fluid p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2>Offers</h2>
-                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#editOfferModal">ADD OFFER
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#editOfferModal" onclick="resetOfferForm()">ADD OFFER
                     +</button>
             </div>
             <div class="table-responsive">
@@ -291,7 +291,7 @@
 
                         if (confirm.isConfirmed) {
                         try {
-                            const res = await fetch(`/admin/deleteOffer/${offerId}`, {
+                            const res = await fetch(`/admin/offers/${offerId}`, {
                             method: "DELETE"
                             });
 
@@ -341,7 +341,7 @@
                                     toggleMaxDiscount(this.value);
                                 });
                             try {
-                            const response = await fetch(`/admin/getOffer/${offerId}`);
+                            const response = await fetch(`/admin/offers/${offerId}`);
                             const offer = await response.json();
                              console.log(offer.message,'offer')
                             // Fill form fields
@@ -355,13 +355,14 @@
                             document.getElementById('startDate').value = offer.startDate?.split('T')[0] || '';
                             document.getElementById('expiredOn').value = offer.expiredOn?.split('T')[0] || '';
                             document.getElementById('offerid').value = offerId
-                         
+
                             toggleMaxDiscount(offer.discountType);
                             // Show/hide related fields
                             document.getElementById('categorySelect').style.display = 'none';
                             document.getElementById('brandSelect').style.display = 'none';
                             document.getElementById('productSelect').style.display = 'none';
-                            form.action = "/admin/editOffer"
+                            form.action = `/admin/offers/${offerId}`
+                            form.dataset.offerid = offerId
                             if (offer.offerType === 'category') {
                                 document.getElementById('categorySelect').style.display = 'block';
                                 document.getElementById('categoryId').value = offer.categoryId;
@@ -497,8 +498,8 @@
 
 
                     // Show error message if validation fails
+                    event.preventDefault();
                     if (!isValid) {
-                        event.preventDefault();
                         Swal.fire({
                             icon: "error",
                             title: "Form Validation Error",
@@ -507,11 +508,29 @@
                         });
                         return false; // Prevent form submission
                     }
-                    return true;
+
+                    fetch(offerForm.action, {
+                        method: offerForm.dataset.offerid ? 'PUT' : 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams(new FormData(offerForm))
+                    }).then(() => {
+                        window.location.href = '/admin/offers';
+                    }).catch(error => {
+                        console.error('error saving offer', error);
+                    });
+                    return false;
                 }
 
                 offerForm.addEventListener("submit", validateOfferForm);
             });
+
+            function resetOfferForm() {
+                const offerForm = document.querySelector("form");
+                offerForm.reset();
+                offerForm.action = "/admin/offers";
+                delete offerForm.dataset.offerid;
+                document.getElementById('offerid').value = '';
+            }
 
          const message = document.getElementById('message')
          setTimeout(() => {

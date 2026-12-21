@@ -82,7 +82,7 @@
                 
                 <!-- Add New Address Button -->
                 <div>
-                    <form method="get" action="/user/addaddress">
+                    <form method="get" action="/user/address/new">
                     <button class="btn add-btn">Add Address</button>
                    </form>
                 </div>
@@ -102,7 +102,7 @@
             }
         }, 3000);
       function edit(data){
-        window.location.href = '/user/editaddress/'+data
+        window.location.href = '/user/address/'+data+'/edit'
       }
       function delet(data){
         showConfirmationDialog(data)
@@ -119,7 +119,11 @@ function showConfirmationDialog(data) {
         reverseButtons: true // This reverses the position of the buttons
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '/user/deleteaddress/'+data
+            fetch('/user/address/'+data, { method: 'DELETE' })
+                .then(() => {
+                    window.location.href = '/user/address';
+                })
+                .catch(error => console.error('error deleting address', error));
             // Proceed with the action (e.g., delete the item)
         } else if (result.dismiss === Swal.DismissReason.cancel) {
             // If "No" is clicked

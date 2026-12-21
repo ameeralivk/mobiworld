@@ -779,7 +779,7 @@ const shoppage = async (req, res) => {
         .findOne({ userId: user._id })
         .populate("Products.productId");
       wishlistProductIds = wishlist
-        ? wishlist.Products.map((item) => item.productId._id.toString())
+        ? wishlist.Products.filter((item) => item.productId).map((item) => item.productId._id.toString())
         : [];
     }
     const isSearch = true;

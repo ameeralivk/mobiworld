@@ -97,6 +97,7 @@
                                 <tbody>
                                     <% theProducts.forEach(product=> { %>
                                         <% product.Products.forEach(item=> { %>
+                                            <% if (!item.productId) { return; } %>
                                             <!-- Samsung Item -->
                                             <tr class="cart-item align-middle">
                                                 <td>
@@ -172,13 +173,12 @@
                                 });
                                 if(confirmed.isConfirmed){
                                     try {
-                                const response = await fetch("/user/remove-from-wishlist", {
+                                const response = await fetch(`/user/wishlist/${productId}`, {
                                     method: "DELETE",
                                     headers: {
                                         "Content-Type": "application/json"
                                     },
-                                    credentials: "include",
-                                    body: JSON.stringify({ productId })
+                                    credentials: "include"
                                 });
 
                                 const result = await response.json();
@@ -285,7 +285,7 @@
                             const quantity = 1;
 
                             function sendtobackend() {
-                                fetch('/add-to-cart', {
+                                fetch('/cart', {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({ productId, quantity }),
@@ -293,7 +293,7 @@
                                     .then(response => response.json())
                                     .then(data => {
                                         console.log('Server Response:', data);
-                                        window.location.href = '/user/getcart';
+                                        window.location.href = '/user/cart';
                                     })
                                     .catch(error => {
                                         console.error('Error:', error);

@@ -614,7 +614,7 @@ const addCoupon = async (req, res) => {
                 type: 'error',
                 text: 'Coupon already exists!'
             };
-            return res.redirect('/admin/couponPage');
+            return res.redirect('/admin/coupons');
         }
         console.log(req.body)
         const newcoupon = new CouponSchema({
@@ -634,7 +634,7 @@ const addCoupon = async (req, res) => {
             type: 'success',
             text: 'Coupon Created Successfully!'
         };
-        res.redirect('/admin/couponPage')
+        res.redirect('/admin/coupons')
     } catch (error) {
         console.log("error from addCoupon", error)
     }
@@ -649,12 +649,12 @@ const getOffer = async (req, res) => {
     }
 }
 const editOffer = async (req, res) => {
-    const offerId = req.body.offerid;
+    const { offerId } = req.params;
     try {
         const oldOffer = await offerschema.findById(offerId);
         console.log(req.body)
         const updatedData = {
-            _id: req.body.offerid,
+            _id: offerId,
             name: req.body.name,
             description: req.body.description,
             offerType: req.body.offerType,
@@ -670,11 +670,11 @@ const editOffer = async (req, res) => {
         const find = await offerschema.findOne(updatedData)
         if (find) {
             req.session.error = "item is same"
-            res.redirect('/admin/offersPage')
+            res.redirect('/admin/offers')
         }
         await offerschema.findByIdAndUpdate(offerId, updatedData);
         req.session.message = "Offer updated successfully!";
-        res.redirect('/admin/offersPage');
+        res.redirect('/admin/offers');
         console.log(find, 'find')
     } catch (error) {
         console.log('error from editOffer', error)
@@ -741,7 +741,7 @@ const editCoupon = async (req, res) => {
             type: 'success',
             text: 'Coupon updated successfully!'
         };
-        res.redirect('/admin/couponPage');
+        res.redirect('/admin/coupons');
     } catch (error) {
         console.log('error from editCoupon', error)
     }

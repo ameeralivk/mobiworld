@@ -508,7 +508,7 @@ const getfilterpage = async (req, res) => {
     }
 
     const wishlist = await wishlistSchema.findOne({ userId: user._id }).populate("Products.productId");
-    const wishlistProductIds = wishlist ? wishlist.Products.map(item => item.productId._id.toString()) : [];
+    const wishlistProductIds = wishlist ? wishlist.Products.filter(item => item.productId).map(item => item.productId._id.toString()) : [];
 
     let sortOption = {};
     if (sort === 'A to Z') sortOption = { productName: 1 };
@@ -755,12 +755,12 @@ const registeraddress = async (req, res) => {
     // console.log(address,'address')
     // if (address && address.length == 3) {
     //   req.session.message = 'You can only have up to 3 addresses.';
-    //   return res.redirect('/user/addresspage');
+    //   return res.redirect('/user/address');
     // }
     if (exitsaddress) {
       console.log('already exite')
       req.session.message = 'address already exist'
-      return res.redirect('/user/addaddress')
+      return res.redirect('/user/address/new')
     }
     if (user) {
       const adduser = new addressSchema.Address({
@@ -778,16 +778,16 @@ const registeraddress = async (req, res) => {
       const save = await adduser.save()
       if (save) {
         req.session.message = 'address created succesfully'
-        res.redirect('/user/addresspage')
+        res.redirect('/user/address')
       }
       else {
         req.session.message = 'addresss created failed'
-        res.redirect('/user/addresspage')
+        res.redirect('/user/address')
       }
     }
     else {
       req.session.message = 'user not found'
-      res.redirect('/user/addresspage')
+      res.redirect('/user/address')
     }
 
   } catch (error) {
@@ -813,7 +813,7 @@ const editaddress = async (req, res) => {
       res.render('editaddress', { address: address.address[0] })
   }else{
     req.session.message = "You are not authorized to use this address"
-    res.redirect('/addresspage')
+    res.redirect('/address')
   }
   } catch (error) {
     console.log('error from homecontroller', error)
@@ -840,11 +840,11 @@ const editaddresspost = async (req, res) => {
     );
     if (result) {
       req.session.message = 'address edited successfully'
-      res.redirect('/user/addresspage')
+      res.redirect('/user/address')
     }
     else {
       req.session.message = 'address edited failed'
-      res.redirect('/user/addresspage')
+      res.redirect('/user/address')
     }
   } catch (error) {
     console.log('error from homecontroller editaddresspost', error)
@@ -857,11 +857,11 @@ const deleteaddress = async (req, res) => {
     const isdeleted = await addressSchema.Address.findByIdAndDelete(addressId)
     if (isdeleted) {
       req.session.message = 'Address deleted successfully'
-      res.redirect('/user/addresspage')
+      res.redirect('/user/address')
     }
     else {
       req.session.message = 'Address deletion failed'
-      res.redirect('/user/addresspage')
+      res.redirect('/user/address')
     }
   } catch (error) {
     console.error('error from home controller', error)
@@ -1538,7 +1538,7 @@ const getcart = async (req, res) => {
 const updatequantity = async (req, res) => {
   const quantity = parseInt(req.body.quantity);
   console.log(quantity,'quantity')
-  const id = req.body.productId;
+  const id = req.params.productId;
   const user = req.session.User;
 
   try {
@@ -1623,7 +1623,7 @@ const checkoutpage = async (req, res) => {
     estimatedDelivery.setDate(orderDate.getDate() + 7);
     if(!cart){
       req.session.message = "order Placed No more orderes Remaining"
-      return res.redirect('/user/getcart')
+      return res.redirect('/user/cart')
     }
     const total = cart.calculateTotalPrice();
     let coupon = 0;
@@ -1634,12 +1634,12 @@ const checkoutpage = async (req, res) => {
       if(!couponfind){
         req.session.appliedCoupon = null
         req.session.message = "NO Coupon Found"
-        return res.redirect('/user/getcart')
+        return res.redirect('/user/cart')
       }
       else if(total < couponfind?.minimumPrice){
         req.session.appliedCoupon = null
         req.session.message = "The coupon was removed as minimum price is not met."
-        return res.redirect('/user/getcart')
+        return res.redirect('/user/cart')
       }
       const appliedCoupon = req.session.appliedCoupon;
       const effectiveTotal = total;
@@ -1649,7 +1649,7 @@ const checkoutpage = async (req, res) => {
         req.session.appliedCoupon = null
         coupon = 0;
         req.session.message = "The coupon was removed as minimum price is not met."
-        return res.redirect('/user/getcart')
+        return res.redirect('/user/cart')
       }
     }
     if (cart) {
@@ -1665,7 +1665,7 @@ const checkoutpage = async (req, res) => {
         .populate('items.productId');
       if (populatedCart.items.length == 0) {
         req.session.message = 'Cart is empty';
-        return res.redirect('/user/getcart');
+        return res.redirect('/user/cart');
       }
 
       // Check each product in the cart
@@ -1673,21 +1673,21 @@ const checkoutpage = async (req, res) => {
         const product = item.productId;
         if (product.isBlocked) {
           req.session.message = `${item.productId.productName} is blocked by admin`;
-          return res.redirect('/user/getcart');
+          return res.redirect('/user/cart');
         }
 
         if (product.quantity === 0) {
           req.session.message = `${item.productId.productName} is currently out of stock. Please remove it from your cart to proceed.`;
-          return res.redirect('/user/getcart');
+          return res.redirect('/user/cart');
         }
         if (item.quantity > product.quantity) {
           req.session.message = `please decrease the quantity of the ${product.productName}`
-          return res.redirect('/user/getcart')
+          return res.redirect('/user/cart')
 
         }
         if (product.isDeleted) {
           req.session.message = `${item.productId.productName} is deleted by admin`;
-          return res.redirect('/user/getcart');
+          return res.redirect('/user/cart');
         }
       }
       if (req.session.message) {
@@ -1720,7 +1720,7 @@ const checkoutpage = async (req, res) => {
     else {
       console.log('yes reay')
       req.session.message = 'cart is empty'
-      return res.redirect('/user/getcart')
+      return res.redirect('/user/cart')
     }
 
   } catch (error) {
@@ -1871,7 +1871,7 @@ const paymentpage = async (req, res) => {
         }
         else {
           req.session.message = 'addresss created failed'
-         return res.redirect('/user/addresspage')
+         return res.redirect('/user/address')
         }
       }
 
@@ -1883,7 +1883,7 @@ const paymentpage = async (req, res) => {
     }
     else {
       req.session.message = 'user not found'
-      res.redirect('/user/addresspage')
+      res.redirect('/user/address')
     }
   } catch (error) {
     console.log(error)
@@ -1907,14 +1907,14 @@ const getpaymentpage = async (req, res) => {
       } else {
         coupons = 0;
         req.session.message = "The coupon was removed as minimum price is not met."
-        return res.redirect('/user/getcart')
+        return res.redirect('/user/cart')
       }
     }
     const offerPrice = await getUserCartOfferPrice(user._id);
     const subtotal = cart.totalPrice
     if(!cart){
       req.session.message = "There is no cart to Proceed"
-      return res.redirect('/user/getcart')
+      return res.redirect('/user/cart')
     }
     if (req.session.message) {
       const message = req.session.message
@@ -1971,7 +1971,7 @@ const orderplacedpage = async (req, res) => {
                 if (invalidItems.length > 0) {
                   console.log('hi')
                   req.session.message = "Some products are out of stock or unavailable";
-                   return res.redirect('/user/getcart')
+                   return res.redirect('/user/cart')
                 }
                 const totalPrice = orderededuser.totalPrice
                 const totalGST = orderededuser.totalGST
@@ -2032,7 +2032,7 @@ const orderplacedpage = async (req, res) => {
             if (invalidItems.length > 0) {
               console.log('hi')
               req.session.message = "Some products are out of stock or unavailable";
-               return res.redirect('/user/getcart')
+               return res.redirect('/user/cart')
             }
             const totalPrice = orderededuser.totalPrice
             const totalGST = orderededuser.totalGST
@@ -2087,7 +2087,7 @@ const orderplacedpage = async (req, res) => {
                 return res.redirect('/user/paymentsuccesspage')
               }
               else {
-                return res.redirect('/user/getcart')
+                return res.redirect('/user/cart')
               }
   
             }
@@ -2103,13 +2103,13 @@ const orderplacedpage = async (req, res) => {
           if (invalidItems.length > 0) {
             console.log('hi')
             req.session.message = "Some products are out of stock or unavailable";
-             return res.redirect('/user/getcart')
+             return res.redirect('/user/cart')
           }
           if (orderededuser) {
             const totalPrice = orderededuser.totalPrice
           }
           else {
-            return res.redirect('/user/getcart')
+            return res.redirect('/user/cart')
           }
           const address = await addressSchema.Address.findOne({'address._id':req.session.newaddress})
           // req.session.newaddress = null
@@ -2190,7 +2190,7 @@ const orderplacedpage = async (req, res) => {
           if (invalidItems.length > 0) {
             console.log('hi')
             req.session.message = "Some products are out of stock or unavailable";
-             return res.redirect('/user/getcart')
+             return res.redirect('/user/cart')
           }
           const totalPrice = orderededuser.totalPrice
           const totalGST = orderededuser.totalGST
@@ -2245,7 +2245,7 @@ const orderplacedpage = async (req, res) => {
             if (invalidItems.length > 0) {
               console.log('hi')
               req.session.message = "Some products are out of stock or unavailable";
-               return res.redirect('/user/getcart')
+               return res.redirect('/user/cart')
             }
             updateQuantities(orderededuser.items)
             findwallet.transaction.push({
@@ -2269,7 +2269,7 @@ const orderplacedpage = async (req, res) => {
           }
           else {
             req.session.message = "wallet is empty or Insufficient Amount"
-            return res.redirect('/user/getcart')
+            return res.redirect('/user/cart')
           }
 
         }
@@ -2283,13 +2283,13 @@ const orderplacedpage = async (req, res) => {
           if (invalidItems.length > 0) {
             console.log('hi')
             req.session.message = "Some products are out of stock or unavailable";
-             return res.redirect('/user/getcart')
+             return res.redirect('/user/cart')
           }
           if (orderededuser) {
             const totalPrice = orderededuser.totalPrice
           }
           else {
-            return res.redirect('/user/getcart')
+            return res.redirect('/user/cart')
           }
           const address = await addressSchema.Address.findOne({'address._id':req.session.newaddress})
           const couponfind = await couponSchema.findById(req.session.appliedCoupon?.couponId)
@@ -2366,7 +2366,7 @@ const orderplacedpage = async (req, res) => {
         }
         else {
           req.session.message = "wallet is empty or Insufficient Amount"
-          return res.redirect('/user/getcart')
+          return res.redirect('/user/cart')
         }
         }
       }
@@ -2464,7 +2464,7 @@ const getpaymentsuccesspage = async (req, res) => {
 //     if (!orderdetails) {
 //       console.warn('⚠️ No order details found');
 //       req.session.appliedCoupon = null;
-//       return res.redirect('/user/getcart'); // Fallback if no order found
+//       return res.redirect('/user/cart'); // Fallback if no order found
 //     }
 
 //     const offer = orderdetails.discount || 0;
@@ -2486,7 +2486,7 @@ const getpaymentsuccesspage = async (req, res) => {
 //   } catch (error) {
 //     console.error('❌ Error in getpaymentsuccesspage:', error);
 //     req.session.appliedCoupon = null;
-//     res.redirect('/user/getcart');
+//     res.redirect('/user/cart');
 //   }
 // };
 
@@ -2657,53 +2657,6 @@ const pdfdownload = async (req, res) => {
   }
 };
 
-const getwishlistpage = async (req, res) => {
-  const { id } = req.params;
-  const user = req.session.User;
-
-  if (!user) {
-    return res.json({ success: false, message: 'Please login' });
-  }
-
-  try {
-    const product = await Product.findById(id);
-    if (!product) {
-      return res.json({ success: false, message: 'Product not found' });
-    }
-
-    if (product.quantity === 0) {
-      return res.json({ success: false, message: 'Product is out of stock and cannot be added to wishlist' });
-    }
-    let wishlist = await wishlistSchema.findOne({ userId: user._id });
-    console.log(wishlist, 'wishlist')
-    if (!wishlist) {
-      wishlist = new wishlistSchema({
-        userId: user._id,
-        Products: [{ productId: id }]
-      });
-      await wishlist.save();
-      return res.json({ success: true, added: true });
-    }
-    else {
-      const exist = wishlist.Products.find(item => item.productId.equals(id));
-      console.log(exist)
-      if (exist) {
-        wishlist.Products = wishlist.Products.filter(item => !item.productId.equals(id));
-        await wishlist.save();
-        return res.json({ success: true, added: false });
-      }
-      wishlist.Products.push({ productId: id })
-      await wishlist.save();
-      return res.json({ success: true, added: true });
-    }
-
-
-  } catch (error) {
-    console.error('Error toggling wishlist:', error);
-    res.json({ success: false, message: 'Server error' });
-  }
-};
-
 const getwishlist = async (req, res) => {
   const theProducts = await wishlistSchema.find({}).populate('Products.productId')
   try {
@@ -2745,7 +2698,7 @@ const createRazorpayOrder = async (req, res) => {
       if (invalidItems.length > 0) {
         console.log('hi')
         req.session.message = "Some products are out of stock or unavailable";
-        return res.json({ redirect: '/user/getcart' });
+        return res.json({ redirect: '/user/cart' });
       }
       // const offer = req.session.offerprice || 0;
       const offerPrice = await getUserCartOfferPrice(user._id);
@@ -2928,7 +2881,7 @@ const verifypayment = async (req, res) => {
           orderDetails.orderedItems.map(async (item) => {
             if (!item.product || !item.product._id) {
               req.session.message = "item not found"
-              req.redirect('/user/getcart')
+              req.redirect('/user/cart')
             }
   
             await Product.updateOne(
@@ -3008,7 +2961,7 @@ const verifypayment = async (req, res) => {
           orderDetails.orderedItems.map(async (item) => {
             if (!item.product || !item.product._id) {
               req.session.message = "item not found"
-              req.redirect('/user/getcart')
+              req.redirect('/user/cart')
             }
   
             await Product.updateOne(
@@ -3242,15 +3195,15 @@ const addOffer = async (req, res) => {
     const find = await couponSchema.findOne({ name: coupon })
     if (!find) {
       req.session.message = "No Coupon Found";
-      return res.redirect('/user/getcart');
+      return res.redirect('/user/cart');
     }
     if (new Date(find.expiredOn) < new Date()) {
       req.session.message = "Coupon Expired";
-      return res.redirect('/user/getcart');
+      return res.redirect('/user/cart');
     }
     if (find.userId.includes(user._id)) {
       req.session.message = "You have already used this coupon";
-      return res.redirect('/user/getcart');
+      return res.redirect('/user/cart');
     }
     console.log(cart, 'cart')
     const total = cart.items.reduce((sum, item) => {
@@ -3258,7 +3211,7 @@ const addOffer = async (req, res) => {
     }, 0);
     if (total  < find.minimumPrice) {
       req.session.message = `Minimum cart value should be ₹${find.minimumPrice}`;
-      return res.redirect('/user/getcart');
+      return res.redirect('/user/cart');
     }
     let couponDiscount = 0;
 
@@ -3313,7 +3266,7 @@ const addOffer = async (req, res) => {
     console.log(req.session.offerprice, '2')
     if (couponDiscount === 0) {
       req.session.message = `This ${find.appliesTo} has no coupon Try Another`;
-      return res.redirect('/user/getcart');
+      return res.redirect('/user/cart');
     }
     const category = find.categoryId ? find.categoryId : null
     const brand = find.brandId ? find.brandId : null
@@ -3327,7 +3280,7 @@ const addOffer = async (req, res) => {
       brand,
       minimumPrice,
     }
-    return res.redirect('/user/getcart');
+    return res.redirect('/user/cart');
     console.log(find, 'find')
   } catch (error) {
     console.log("error from addOffer", error)
@@ -3339,7 +3292,7 @@ const removeoffer =async (req,res)=>{
     req.session.appliedCoupon=null
     await req.session.save(); 
     req.session.message = "coupon removed successfully"
-res.redirect("/user/getcart")
+res.redirect("/user/cart")
   } catch (error) {
     console.log("error in removeOffer page",error)
   }
@@ -3379,7 +3332,7 @@ const walletfilter = async(req,res)=>{
 const toggleWishlist = async (req, res) => {
   try {
     const userId = req.session.User?._id;
-    const { productId } = req.body;
+    const { productId } = req.params;
     const product = await Product.findById(productId);
     if (!product) return res.status(statusCode.NOT_FOUND).json({ success: false, message: "Product not found" });
 
@@ -3427,7 +3380,7 @@ const toggleWishlist = async (req, res) => {
 const removeFromWishlist = async (req, res) => {
   try {
     const userId = req.session.User._id;
-    const { productId } = req.body;
+    const { productId } = req.params;
 
     console.log(userId, 'userID', productId, 'productid');
 
@@ -3557,7 +3510,6 @@ module.exports = {
   orderpage,
   pagination,
   pdfdownload,
-  getwishlistpage,
   getwishlist,
   createRazorpayOrder,
   verifypayment,

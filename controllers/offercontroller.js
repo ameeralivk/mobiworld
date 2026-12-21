@@ -46,7 +46,7 @@ const addOffer = async(req,res)=>{
           
         if(findOffer){
             req.session.error = "Offer is already exist"
-            return   res.redirect('/admin/offersPage')
+            return   res.redirect('/admin/offers')
         }
         console.log(productId,'productId')
           if(offerType === "category"){
@@ -75,7 +75,7 @@ const addOffer = async(req,res)=>{
         
                 if (isDiscountTooHigh) {
                     req.session.error = "Discount exceeds half of the product price for one or more products.";
-                    return res.redirect("/admin/offersPage");
+                    return res.redirect("/admin/offers");
                 }
                 const newOffer = new offerschema({
                     name,
@@ -90,12 +90,12 @@ const addOffer = async(req,res)=>{
                     startDate,
                   });
                   newOffer.save()
-                return res.redirect('/admin/offersPage')
+                return res.redirect('/admin/offers')
 
             }
             else{
                 req.session.error = "no category found"
-                return   res.redirect('/admin/offersPage')
+                return   res.redirect('/admin/offers')
             }
            
           }  
@@ -127,7 +127,7 @@ const addOffer = async(req,res)=>{
         
                 if (isDiscountTooHigh) {
                     req.session.error = "Discount exceeds half of the product price for one or more products.";
-                    return res.redirect("/admin/offersPage");
+                    return res.redirect("/admin/offers");
                 }
                 const newOffer = new offerschema({
                     name,
@@ -142,12 +142,12 @@ const addOffer = async(req,res)=>{
                     startDate,
                   });
                   newOffer.save()
-                return res.redirect('/admin/offersPage')
+                return res.redirect('/admin/offers')
 
             }
             else{
                 req.session.error = "no brand found"
-                return   res.redirect('/admin/offersPage')
+                return   res.redirect('/admin/offers')
             }
            
           }  
@@ -193,7 +193,7 @@ const addOffer = async(req,res)=>{
 
                     if (isDiscountTooHigh) {
                         req.session.error = "Discount exceeds half of the product price.";
-                        return res.redirect("/admin/offersPage");
+                        return res.redirect("/admin/offers");
                     }
                 const newOffer = new offerschema({
                     name,
@@ -210,10 +210,10 @@ const addOffer = async(req,res)=>{
                 });
         
                 await newOffer.save();
-                return res.redirect('/admin/offersPage');
+                return res.redirect('/admin/offers');
             } else {
                 req.session.error = "No valid products found";
-                return res.redirect('/admin/offersPage');
+                return res.redirect('/admin/offers');
             }
         }
     } catch (error) {

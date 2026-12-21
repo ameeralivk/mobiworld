@@ -361,13 +361,11 @@
             const productId = button.getAttribute("data-product-id");
             console.log("hi")
             try {
-                const response = await fetch("/user/toggle-wishlist", {
+                const response = await fetch(`/user/wishlist/${productId}`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
                     },
-                    
-                    body: JSON.stringify({ productId }),
                     credentials: "include",
                 });
 
@@ -571,7 +569,7 @@
             const quantity = document.getElementById('quantity').value;
             
             function sendtobackend() {
-                fetch('/add-to-cart', {
+                fetch('/cart', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ productId, quantity }),
@@ -588,7 +586,7 @@
                     });
                     }
                     else{
-                        window.location.href = '/user/getcart';
+                        window.location.href = '/user/cart';
                     }
                    
                 })

@@ -100,9 +100,10 @@ const editbrandpage = async(req,res)=>{
 
 
   const editbrand = async (req,res)=>{
-    const{brandname,description,id} = req.body
+    const {brandId} = req.params
+    const {brandname,description} = req.body
     try {
-        const edited = await brandschema.findByIdAndUpdate(id,{brandName:brandname,description:description})
+        const edited = await brandschema.findByIdAndUpdate(brandId,{brandName:brandname,description:description})
           req.session.msg = 'brand updated successfully'
           res.redirect('/admin/brands')
           if(!edited){
@@ -120,27 +121,20 @@ const deletebrand = async(req,res)=>{
     const category = await brandschema.findById(brandId)
     try {
         if(category.isDeleted == true){
-            const n = await brandschema.findByIdAndUpdate(brandId,{isDeleted:false})
-          return  res.redirect('/admin/deletebrand')
+            await brandschema.findByIdAndUpdate(brandId,{isDeleted:false})
+          return  res.redirect('/admin/brands')
         }
         else{
             await brandschema.findByIdAndUpdate(brandId,{isDeleted:true})
-           return res.redirect('/admin/deletebrand')
+           return res.redirect('/admin/brands')
         }
-     
-       
-       
+
+
+
     } catch (error) {
         res.status(statusCode.INTERNAL_SERVER_ERROR).send('Error deleting category');
     }
 }
-const loadDeletebrand = async(req,res)=>{
-    try {
-            return res.redirect('/admin/brands')
-    } catch (error) {
-      
-    }
-  }
 
 
   const brandSearch =async(req,res)=>{
@@ -185,7 +179,6 @@ module.exports = {
     editbrandpage,
     editbrand,
     deletebrand,
-    loadDeletebrand,
     brandSearch,
     brandclear,
 }

@@ -285,10 +285,10 @@
                 }
 
                 async function updatequantity(productId, quantity) {
-                    const response = await fetch('/updatequantity', {
-                        method: 'POST',
+                    const response = await fetch(`/cart/${productId}`, {
+                        method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ productId, quantity }),
+                        body: JSON.stringify({ quantity }),
                     })
                     const result = await response.json()
                     if (result.success) {
@@ -371,7 +371,7 @@
                         cancelButtonColor: '#6c757d'
                     });
                     if (confirmation.isConfirmed){
-                        const response = await fetch(`/cartdelete/${id}`, {
+                        const response = await fetch(`/cart/${id}`, {
                             method: 'DELETE',
                             headers: { 'Content-Type': 'application/json' },
                         })

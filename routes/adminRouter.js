@@ -22,30 +22,41 @@ router.get('/logout',admincontroller.logout)
 
 
 
-//category roates
-router.get('/category/search',categorycontroller.categorySearch)
-router.get('/addcategory',adminAuth,categorycontroller.addcategorypage)
-router.get('/Category',adminAuth,categorycontroller.categoryInfo)
-router.post('/category/clear',categorycontroller.categoryclear)
-router.post('/addcategory',categorycontroller.addcategory)
-router.delete('/Category/categories/:categoryId',categorycontroller.deleteCategory)
-router.get('/deleteCategory',adminAuth,categorycontroller.loadDeleteCategory)
-router.get('/editCategorypage/:categoryId',adminAuth,categorycontroller.editcategorypage)
-router.post('/editcategory',adminAuth,categorycontroller.editcategory)
+//category routes
+router.route('/category')
+    .get(adminAuth,categorycontroller.categoryInfo)
+    .post(categorycontroller.addcategory)
+router.route('/category/new')
+    .get(adminAuth,categorycontroller.addcategorypage)
+router.route('/category/search')
+    .get(categorycontroller.categorySearch)
+router.route('/category/clear')
+    .post(categorycontroller.categoryclear)
+router.route('/category/:categoryId')
+    .put(adminAuth,categorycontroller.editcategory)
+    .delete(categorycontroller.deleteCategory)
+router.route('/category/:categoryId/edit')
+    .get(adminAuth,categorycontroller.editcategorypage)
 
 
 
 
 
-//product roates
-router.get('/addproduct',adminAuth,productcontroller.addproductpage)
-router.get('/product',adminAuth,productcontroller.productpage)
-router.delete('/deleteproduct/:productId',productcontroller.deleteProduct)
-router.post('/upload',productcontroller.addproduct)
-router.get('/editproductpage/:productId',productcontroller.editproductpage)
-router.get('/product/search',productcontroller.searchproduct)
-router.post('/editproduct/:productId',productcontroller.editproduct)
-router.post('/product/clear',productcontroller.productclear)
+//product routes
+router.route('/product')
+    .get(adminAuth,productcontroller.productpage)
+    .post(productcontroller.addproduct)
+router.route('/product/new')
+    .get(adminAuth,productcontroller.addproductpage)
+router.route('/product/search')
+    .get(productcontroller.searchproduct)
+router.route('/product/clear')
+    .post(productcontroller.productclear)
+router.route('/product/:productId')
+    .put(productcontroller.editproduct)
+    .delete(productcontroller.deleteProduct)
+router.route('/product/:productId/edit')
+    .get(productcontroller.editproductpage)
 
 
 //orders routes 
@@ -59,25 +70,31 @@ router.post('/cancelorder',orderscontroller.cancelorder)
  
 
 
-//brand routes 
-router.get('/brands',adminAuth,brandcontroller.getbrands) 
-router.get('/addbrand',adminAuth,brandcontroller.addbrand)
-router.post('/addbrand',brandcontroller.registerbrand)
-router.get('/editbrandpage/:brandId',brandcontroller.editbrandpage)
-router.post('/editbrand',brandcontroller.editbrand)
-router.delete('/brands/:brandId',brandcontroller.deletebrand)
-router.get('/deletebrand',adminAuth,brandcontroller.loadDeletebrand)
-router.get('/brand/search',brandcontroller.brandSearch)
-router.post('/brand/clear',brandcontroller.brandclear)
+//brand routes
+router.route('/brands')
+    .get(adminAuth,brandcontroller.getbrands)
+    .post(brandcontroller.registerbrand)
+router.route('/brands/new')
+    .get(adminAuth,brandcontroller.addbrand)
+router.route('/brand/search')
+    .get(brandcontroller.brandSearch)
+router.route('/brand/clear')
+    .post(brandcontroller.brandclear)
+router.route('/brands/:brandId')
+    .put(brandcontroller.editbrand)
+    .delete(brandcontroller.deletebrand)
+router.route('/brands/:brandId/edit')
+    .get(brandcontroller.editbrandpage)
 
 
 //admin offers
-router.get('/offersPage',adminAuth,offerController.offersPage)
-router.post('/addOffer',offerController.addOffer)
-router.get('/addCoupon',adminAuth,offerController.getCoupons)
-router.get('/getOffer/:OfferId',admincontroller.getOffer) 
-router.post('/editOffer',admincontroller.editOffer)
-router.delete('/deleteOffer/:offerId',admincontroller.deleteOffer)
+router.route('/offers')
+    .get(adminAuth,offerController.offersPage)
+    .post(offerController.addOffer)
+router.route('/offers/:offerId')
+    .get(admincontroller.getOffer)
+    .put(admincontroller.editOffer)
+    .delete(admincontroller.deleteOffer)
 
 //salesReport 
 router.get('/SalesReport',adminAuth,admincontroller.SalesReport)
@@ -87,12 +104,14 @@ router.get('/download-excel',admincontroller.downloadExcelReport);
 router.post('/sales-report-filter',admincontroller.salesReportFilter)
 
 
-//coupon page
-router.get('/couponPage',adminAuth,admincontroller.couponPage)
-router.post('/addCoupon',admincontroller.addCoupon)
-router.get('/getCoupon/:couponId',admincontroller.couponEditDetails)
-router.post('/editCoupon/:couponId',admincontroller.editCoupon)
-router.delete('/deleteCoupon/:couponId',admincontroller.deleteCoupon)
+//coupon routes
+router.route('/coupons')
+    .get(adminAuth,admincontroller.couponPage)
+    .post(admincontroller.addCoupon)
+router.route('/coupons/:couponId')
+    .get(admincontroller.couponEditDetails)
+    .put(admincontroller.editCoupon)
+    .delete(admincontroller.deleteCoupon)
 
 
 //dashboard chart 

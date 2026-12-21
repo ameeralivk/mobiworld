@@ -124,19 +124,19 @@
   <script>
      function createbrandpage(){
       console.log('hi')
-        window.location.href = "/admin/addbrand"
+        window.location.href = "/admin/brands/new"
       }
      function deleteroute(button){
         console.log('hi')
        const categoryId = button.getAttribute('data-id')
        console.log(categoryId)
-        fetch(`http://localhost:4000/admin/brands/${categoryId}`,{
+        fetch(`/admin/brands/${categoryId}`,{
           method:"DELETE"
         })
         .then(response=>{
           if(response){
             console.log(response)
-             window.location.href = "/admin/deletebrand"
+             window.location.href = "/admin/brands"
           }
         })
         .catch(error=>{
@@ -145,7 +145,7 @@
       }
      function editroute(id){
       console.log(id)
-        window.location.href = "/admin/editbrandpage/"+id
+        window.location.href = "/admin/brands/"+id+"/edit"
       }
       const message = document.getElementById('message')
         setTimeout(() => {

@@ -175,8 +175,8 @@
    async function toggleWishlist(event,icon,productId){
          event.preventDefault();
          try {
-        const response = await fetch(`/user/getwishlist/${productId}`, {
-            method: 'POST', 
+        const response = await fetch(`/user/wishlist/${productId}`, {
+            method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             }
@@ -185,7 +185,7 @@
         const data = await response.json();
 
         if (data.success) {
-            if (data.added) {
+            if (data.action === 'added') {
                 icon.classList.remove('bi-heart', 'text-muted');
                 icon.classList.add('bi-heart-fill', 'text-primary');
                 const productName = data.product

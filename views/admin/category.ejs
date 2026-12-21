@@ -124,18 +124,18 @@
   <script>
      function createcategorypage(){
       console.log('hi')
-        window.location.href = "/admin/addCategory"
+        window.location.href = "/admin/category/new"
       }
      function deleteroute(button){
         console.log('hi')
        const categoryId = button.getAttribute('data-id')
        console.log(categoryId)
-        fetch(`http://localhost:4000/admin/Category/categories/${categoryId}`,{
+        fetch(`/admin/category/${categoryId}`,{
           method:"DELETE"
         })
         .then(response=>{
           if(response){
-             window.location.href = "/admin/deleteCategory"
+             window.location.href = "/admin/category"
           }
         })
         .catch(error=>{
@@ -144,7 +144,7 @@
       }
      function editroute(id){
       console.log(id)
-        window.location.href = "/admin/editCategorypage/"+id
+        window.location.href = "/admin/category/"+id+"/edit"
       }
       const message = document.getElementById('message')
         setTimeout(() => {

@@ -122,7 +122,7 @@
 
     <script>
         function changeroute(){
-            window.location.href = "/admin/addproduct"
+            window.location.href = "/admin/product/new"
         }
         function deleteproduct(id){
             Swal.fire({
@@ -134,7 +134,7 @@
             cancelButtonText: 'No, cancel'
 }).then((result) => {
     if (result.isConfirmed) {
-               fetch(`/admin/deleteproduct/${id}`,{
+               fetch(`/admin/product/${id}`,{
                 method:'DELETE'
                })
                .then(response=>{
@@ -162,7 +162,7 @@
         } 
 })}
        function editproduct(id){
-            window.location.href ='/admin/editproductpage/'+id
+            window.location.href ='/admin/product/'+id+'/edit'
         }
         const message = document.getElementById('message')
         setTimeout(() => {

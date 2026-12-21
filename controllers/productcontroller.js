@@ -58,11 +58,14 @@ const addproduct = async (req,res)=>{
          console.log(req.body)
          if (err) {
           console.log(err)
-         } else {
+          return res.render('addproduct', { product:prod,brand,Category,
+                                  msg: err.message || 'Error uploading image!' });
+         }
+         try {
            if (req.files.length == 0) {
-             res.render('addproduct', { product:prod,brand,Category,
+             return res.render('addproduct', { product:prod,brand,Category,
                                      msg: 'No file selected!' });
-           } else {
+           }
             const imagePaths = await Promise.all(
                req.files.map(async (file) => {
                   const result = await uploadToCloudinary(file.buffer, 'cardimages');
@@ -75,12 +78,12 @@ const addproduct = async (req,res)=>{
             const findProduct = await product.findOne({
                productName: { $regex: new RegExp(req.body.productName.trim(), "i") }
            });
-                 
+
             if(findProduct){
                const prod = await Product.find({})
                const brand = await brandschema.find({})
                const Category = await category.find({})
-               res.render('addproduct', { product:prod,brand,Category,
+               return res.render('addproduct', { product:prod,brand,Category,
                   msg: 'No Duplicate Product is Allowed!' });
             }
             else{
@@ -94,13 +97,19 @@ const addproduct = async (req,res)=>{
                   Tax:parseInt(req.body.tax),
                   category:categ._id,
                 });
-                newProduct.save()
+                await newProduct.save()
                 req.session.msg = "product added successfully"
-                res.redirect('product')
+                return res.redirect('product')
             }
-           }
+         } catch (uploadError) {
+            console.log('addproduct upload/save error', uploadError)
+            const prod = await Product.find({})
+            const brand = await brandschema.find({})
+            const Category = await category.find({})
+            return res.render('addproduct', { product:prod,brand,Category,
+               msg: 'Something went wrong while adding the product!' });
          }
-       });   
+       });
    } catch (error) {
       console.log('productcontroler errorr',error)
    }
@@ -116,11 +125,14 @@ const editproduct = async(req,res)=>{
 
      upload(req, res,async(err) => {
       console.log(req.body,'req.body')
-      const brand = await brandschema.findOne({brandName:req.body.brand})
-      const category = await Category.findOne({name:req.body.category}) 
          if (err) {
-          console.log(err) 
-         } else {
+          console.log(err)
+          req.session.msg = err.message || 'Error uploading image!'
+          return res.redirect('/admin/product')
+         }
+         try {
+      const brand = await brandschema.findOne({brandName:req.body.brand})
+      const category = await Category.findOne({name:req.body.category})
             if(req.files){
                let imagePaths = prod.productImage;
              
@@ -170,9 +182,12 @@ const editproduct = async(req,res)=>{
             else{
                res.redirect('/admin/product')
             }
-           }
+         } catch (uploadError) {
+            console.log('editproduct upload/save error', uploadError)
+            req.session.msg = 'Something went wrong while updating the product!'
+            res.redirect('/admin/product')
          }
-       );   
+       });
    } catch (error) {
       console.log('productcontroler errorr',error)
    }

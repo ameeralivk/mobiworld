@@ -76,11 +76,11 @@
                 <div class="modal-content bg-dark">
                     <div class="modal-header border-bottom-0">
                       
-                       <a href="/admin/couponPage" class="aTag"> <button type="button" class="btn-close bg-white" data-bs-dismiss="modal"
+                       <a href="/admin/coupons" class="aTag"> <button type="button" class="btn-close bg-white" data-bs-dismiss="modal"
                             aria-label="Close"></button></a>
                     </div>
                     <div class="modal-body">
-                        <form id="form" onsubmit="return validateCouponForm(event)" action="/admin/addCoupon"
+                        <form id="form" onsubmit="return validateCouponForm(event)" action="/admin/coupons"
                             method="post">
 
                             <!-- Coupon Name -->
@@ -199,7 +199,7 @@
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white">
                     <h5 class="m-0">Coupons</h5>
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#couponModal">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#couponModal" onclick="resetCouponForm()">
                         <i class="bi bi-plus-lg me-2"></i>Add Coupon
                     </button>
 
@@ -331,7 +331,7 @@
                                     toggleMaxDiscount(this.value);
                                 });
                             try {
-                                const response = await fetch(`/admin/getCoupon/${couponId}`);
+                                const response = await fetch(`/admin/coupons/${couponId}`);
                                 const data = await response.json();
                                 console.log(data)
                                 // Fill the form fields
@@ -359,7 +359,9 @@
                                 modal.show();
 
                                 // Change form action if needed (e.g., for update)
-                                document.getElementById("form").action = `/admin/editCoupon/${couponId}`;
+                                const form = document.getElementById("form");
+                                form.action = `/admin/coupons/${couponId}`;
+                                form.dataset.couponid = couponId;
 
                             } catch (error) {
                                 console.error('Error fetching coupon:', error);
@@ -386,7 +388,7 @@
 
                         if (confirm.isConfirmed) {
                         try {
-                            const res = await fetch(`/admin/deleteCoupon/${couponId}`, {
+                            const res = await fetch(`/admin/coupons/${couponId}`, {
                             method: "DELETE"
                             });
 
@@ -508,7 +510,23 @@
                         brandId.disabled = appliesTo !== "brand";
                         productId.disabled = appliesTo !== "product";
 
-                        form.submit();
+                        fetch(form.action, {
+                            method: form.dataset.couponid ? 'PUT' : 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: new URLSearchParams(new FormData(form))
+                        }).then(() => {
+                            window.location.href = '/admin/coupons';
+                        }).catch(error => {
+                            console.error('error saving coupon', error);
+                        });
+                        return false;
+                    }
+
+                    function resetCouponForm() {
+                        const form = document.getElementById('form');
+                        form.reset();
+                        form.action = '/admin/coupons';
+                        delete form.dataset.couponid;
                     }
 
 

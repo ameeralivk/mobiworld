@@ -150,7 +150,7 @@ function cropImage() {
                     <div class="container-fluid">
                         <div class="row">
                             <div class="col-12">
-                                <form id="form" action="/admin/editproduct/<%= product._id %>" method="post"
+                                <form id="form" action="/admin/product/<%= product._id %>" method="post"
                                     enctype="multipart/form-data">
                                     <h2 class="text-center my-4">Edit Products</h2>
                                     <div class="row justify-content-center">
@@ -439,7 +439,14 @@ function cropImage() {
 
                             // If the form is valid, allow submission
                             if (isValid) {
-                                form.submit(); // Submit the form if all validations pass
+                                fetch(form.action, {
+                                    method: 'PUT',
+                                    body: new FormData(form)
+                                }).then(() => {
+                                    window.location.href = '/admin/product';
+                                }).catch(error => {
+                                    console.error('error updating product', error);
+                                });
                             }
 
 

@@ -138,26 +138,19 @@ const deleteCategory = async(req,res)=>{
     const category = await Category.findById(categoryId)
     try {
         if(category.isDeleted == true){
-            const n = await Category.findByIdAndUpdate(categoryId,{isDeleted:false})
-          return  res.redirect('/admin/deleteCategory')
+            await Category.findByIdAndUpdate(categoryId,{isDeleted:false})
+          return  res.redirect('/admin/category')
         }
         else{
             await Category.findByIdAndUpdate(categoryId,{isDeleted:true})
-           return res.redirect('/admin/deleteCategory')
-        }  
+           return res.redirect('/admin/category')
+        }
     } catch (error) {
         console.log(error,'eroor')
         res.status(statusCode.INTERNAL_SERVER_ERROR).send('Error deleting category');
     }
 }
 
- const loadDeleteCategory = async(req,res)=>{
-  try {
-          return res.redirect('/admin/category')
-  } catch (error) {
-    
-  }
-}
 const editcategorypage = async(req,res)=>{
   const {categoryId} = req.params
   const category = await Category.findById(categoryId)
@@ -170,10 +163,11 @@ try {
 }
 
 const editcategory = async (req,res)=>{
-    const{name,description,id} = req.body
-    console.log(name,description,id)
+    const {categoryId} = req.params
+    const {name,description} = req.body
+    console.log(name,description,categoryId)
     try {
-        const edited = await Category.findByIdAndUpdate(id,{name:name,description:description})
+        const edited = await Category.findByIdAndUpdate(categoryId,{name:name,description:description})
           req.session.msg = 'category edited successfully'
           res.redirect('/admin/Category')
     } catch (error) {
@@ -182,14 +176,13 @@ const editcategory = async (req,res)=>{
     }
 }
 
-module.exports = { 
+module.exports = {
     categoryInfo,
     addcategorypage,
     addcategory,
     categorySearch,
     categoryclear,
     deleteCategory,
-    loadDeleteCategory,
     editcategorypage,
     editcategory,
 }
