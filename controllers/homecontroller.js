@@ -1475,10 +1475,9 @@ const getcart = async (req, res) => {
     const offerPrices = async (products, productQuantityMap) => {
       const discounts = await Promise.all(products.map(async product => {
         try {
-          const offer = await getBestOffer(product._id);
-          return offer?.discountValue || 0; // fallback to 0 if null/undefined
+          return await getTotalOffers(product);
         } catch (err) {
-          console.error('Error in getBestOffer for product:', product._id, err);
+          console.error('Error in getTotalOffers for product:', product._id, err);
           return 0;
         }
       }));
