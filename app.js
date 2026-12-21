@@ -7,6 +7,7 @@ const userRouter = require('./routes/userRouter')
 const adminRouter = require('./routes/adminRouter')
 const ejs = require('ejs')
 const session = require('express-session')
+const { MongoStore } = require('connect-mongo')
 const passport =require('./config/passport')
 const nocache = require('nocache')
 const axios = require('axios')
@@ -34,8 +35,13 @@ app.use(express.static(path.join(__dirname,"public")))
 app.use(session({
    secret: process.env.SESSION_SECRET,
    resave: false,
-   saveUninitialized: false, 
-   cookie: { 
+   saveUninitialized: false,
+   store: MongoStore.create({
+       mongoUrl: process.env.MONGODB_URI,
+       collectionName: 'sessions',
+       ttl: 24 * 60 * 60,
+   }),
+   cookie: {
        secure: false,
        maxAge: 24 * 60 * 60 * 1000,
        httpOnly:true,
